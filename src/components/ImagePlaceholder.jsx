@@ -36,6 +36,7 @@ export default function ImagePlaceholder({
     ivory: "from-ivory to-[#EFE9DA] border-ink/10 text-ink/35",
     mastiyarri: "from-mastiyarri-tint to-[#e9c9b6] border-mastiyarri/20 text-mastiyarri/60",
     servora: "from-servora-tint to-[#c3dcd8] border-servora/20 text-servora/60",
+    sachets: "from-ivory to-[#EFE9DA] border-ink/10 text-ink/35",
     freshilla: "from-freshilla-tint to-[#cddab0] border-freshilla/20 text-freshilla/60",
   };
 

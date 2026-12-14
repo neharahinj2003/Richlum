@@ -7,7 +7,7 @@ import ProductCard from "../components/ProductCard";
 import CTA from "../components/CTA";
 import Counter from "../components/Counter";
 import Reveal, { Stagger, StaggerItem } from "../components/Reveal";
-import { brands, featuredProducts, stats } from "../data/brands";
+import { homeBrands, featuredProducts, stats } from "../data/brands";
 
 const whyChoose = [
   {
@@ -56,7 +56,7 @@ export default function Home() {
             </Reveal>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
-            {brands.map((b, i) => (
+            {homeBrands.map((b, i) => (
               <BrandCard brand={b} index={i} key={b.slug} />
             ))}
           </div>

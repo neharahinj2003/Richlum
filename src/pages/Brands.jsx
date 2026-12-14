@@ -11,16 +11,19 @@ const toneText = {
   mastiyarri: "text-mastiyarri",
   servora: "text-servora",
   freshilla: "text-freshilla",
+  sachets: "text-brass-dark",
 };
 const toneBg = {
   mastiyarri: "bg-mastiyarri-tint",
   servora: "bg-servora-tint",
   freshilla: "bg-freshilla-tint",
+  sachets: "bg-[#F1EBDC]",
 };
 const toneBtn = {
   mastiyarri: "bg-mastiyarri hover:bg-mastiyarri/85",
   servora: "bg-servora hover:bg-servora/85",
   freshilla: "bg-freshilla hover:bg-freshilla/85",
+  sachets: "bg-brass-dark hover:bg-brass-dark/85",
 };
 
 export default function Brands() {

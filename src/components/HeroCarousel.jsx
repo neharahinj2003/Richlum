@@ -1,5 +1,4 @@
 import { useEffect, useState, useCallback } from "react";
-import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -10,12 +9,6 @@ const slides = [
   { slug: "freshilla", brand: "Freshilla", src: "/images/hero/freshilla-top.jpeg" },
 ];
 
-const dot = {
-  mastiyarri: "bg-mastiyarri",
-  servora: "bg-servora",
-  freshilla: "bg-freshilla",
-};
-
 export default function HeroCarousel() {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -24,7 +17,7 @@ export default function HeroCarousel() {
 
   useEffect(() => {
     if (paused) return;
-    const t = setInterval(() => setIndex((i) => (i + 1) % slides.length), 4500);
+    const t = setInterval(() => setIndex((i) => (i + 1) % slides.length), 1000);
     return () => clearInterval(t);
   }, [paused]);
 
@@ -32,7 +25,7 @@ export default function HeroCarousel() {
 
   return (
     <div
-      className="relative aspect-[4/3] sm:aspect-[5/4] rounded-card overflow-hidden bg-ink shadow-soft"
+      className="relative w-full aspect-[15/8] overflow-hidden bg-ink"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       aria-label="Featured brands"
@@ -46,35 +39,27 @@ export default function HeroCarousel() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
         >
-          <img src={s.src} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-70" />
-          <img src={s.src} alt={`${s.brand} – featured`} className="relative w-full h-full object-contain" />
+          <img src={s.src} alt={`${s.brand} – featured`} className="w-full h-full object-cover" draggable={false} />
         </motion.div>
       </AnimatePresence>
 
-      <Link
-        to={`/brands#${s.slug}`}
-        className="absolute left-3 top-3 md:left-4 md:top-4 z-10 inline-flex items-center gap-2 rounded-full bg-ivory/90 backdrop-blur px-3.5 py-1.5 text-xs font-medium shadow-card"
-      >
-        <span className={`w-2 h-2 rounded-full ${dot[s.slug]}`} />
-        {s.brand}
-      </Link>
 
       <button
         onClick={() => go(index - 1)}
         aria-label="Previous slide"
-        className="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-ivory/85 hover:bg-ivory flex items-center justify-center shadow-card transition"
+        className="absolute left-3 md:left-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 md:w-12 md:h-12 rounded-full bg-ivory/85 hover:bg-ivory flex items-center justify-center shadow-card transition"
       >
         <ChevronLeft className="w-5 h-5" />
       </button>
       <button
         onClick={() => go(index + 1)}
         aria-label="Next slide"
-        className="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-ivory/85 hover:bg-ivory flex items-center justify-center shadow-card transition"
+        className="absolute right-3 md:right-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 md:w-12 md:h-12 rounded-full bg-ivory/85 hover:bg-ivory flex items-center justify-center shadow-card transition"
       >
         <ChevronRight className="w-5 h-5" />
       </button>
 
-      <div className="absolute right-4 top-4 z-10 flex gap-2">
+      <div className="absolute left-1/2 -translate-x-1/2 bottom-3 md:bottom-4 z-10 flex gap-2 rounded-full bg-ink/55 backdrop-blur px-3 py-2">
         {slides.map((sl, i) => (
           <button
             key={sl.slug}

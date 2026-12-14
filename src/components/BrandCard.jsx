@@ -41,7 +41,7 @@ export default function BrandCard({ brand, index = 0 }) {
           <p className="text-sm text-ink-400 leading-relaxed">{brand.shortDescription}</p>
 
           <ul className="flex flex-wrap gap-2 mt-1">
-            {brand.categories.map((c) => (
+            {brand.categories.filter((c) => c.name).map((c) => (
               <li
                 key={c.name}
                 className="text-[11px] font-mono uppercase tracking-wide px-2.5 py-1 rounded-full bg-ink/5 text-ink-400"

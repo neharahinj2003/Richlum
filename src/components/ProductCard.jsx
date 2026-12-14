@@ -4,6 +4,7 @@ const toneText = {
   mastiyarri: "text-mastiyarri",
   servora: "text-servora",
   freshilla: "text-freshilla",
+  sachets: "text-brass-dark",
 };
 
 export default function ProductCard({ product, tone }) {

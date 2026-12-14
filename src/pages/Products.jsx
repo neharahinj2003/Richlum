@@ -1,11 +1,13 @@
 import { useMemo, useState, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, X } from "lucide-react";
 import SectionTitle from "../components/SectionTitle";
 import ProductCard from "../components/ProductCard";
 import CTA from "../components/CTA";
 import { brands, allProducts } from "../data/brands";
+
+const slugify = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
 const brandFilters = [{ slug: "all", name: "All Brands" }, ...brands.map((b) => ({ slug: b.slug, name: b.name }))];
 
@@ -16,6 +18,11 @@ export default function Products() {
   const [activeBrand, setActiveBrand] = useState(initialBrand);
   const [activeCategory, setActiveCategory] = useState("all");
   const [query, setQuery] = useState("");
+  const [activeTag, setActiveTag] = useState("all");
+  const location = useLocation();
+  const activeBrandData = brands.find((b) => b.slug === activeBrand);
+  const tags = activeBrandData?.tags || [];
+  const grouped = tags.length > 0; // Servora: show results grouped by its categories
 
   useEffect(() => {
     const b = searchParams.get("brand");
@@ -32,19 +39,36 @@ export default function Products() {
 
   useEffect(() => {
     setActiveCategory("all");
+    setActiveTag("all");
   }, [activeBrand]);
 
   const filtered = useMemo(() => {
     return allProducts.filter((p) => {
       const matchBrand = activeBrand === "all" || p.brandSlug === activeBrand;
-      const matchCategory = activeCategory === "all" || p.category === activeCategory;
+      const matchCategory = grouped || activeCategory === "all" || p.category === activeCategory;
+      const matchTag = !grouped || activeTag === "all" || p.type === activeTag;
       const matchQuery =
         query.trim() === "" ||
         p.name.toLowerCase().includes(query.toLowerCase()) ||
         p.description.toLowerCase().includes(query.toLowerCase());
-      return matchBrand && matchCategory && matchQuery;
+      return matchBrand && matchCategory && matchTag && matchQuery;
     });
-  }, [activeBrand, activeCategory, query]);
+  }, [activeBrand, activeCategory, activeTag, grouped, query]);
+
+  // Servora: only the categories that have products for the selected tag
+  const groups = useMemo(() => {
+    if (!grouped) return [];
+    return activeBrandData.categories
+      .map((c) => ({ name: c.name, items: filtered.filter((p) => p.category === c.name) }))
+      .filter((g) => g.items.length > 0);
+  }, [grouped, activeBrandData, filtered]);
+
+  // Scroll to a category when arriving via the navbar dropdown (#classic-favourites etc.)
+  useEffect(() => {
+    if (!location.hash || !grouped) return;
+    const el = document.querySelector(location.hash);
+    if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
+  }, [location.hash, grouped]);
 
   const handleBrand = (slug) => {
     setActiveBrand(slug);
@@ -100,8 +124,27 @@ export default function Products() {
             ))}
           </div>
 
+          {/* Servora tags (Salted / Sweet) */}
+          {grouped && (
+            <div className="flex flex-wrap gap-2">
+              {["all", ...tags].map((t) => (
+                <button
+                  key={t}
+                  onClick={() => setActiveTag(t)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-mono uppercase tracking-wide transition-all duration-300 ${
+                    activeTag === t
+                      ? "bg-brass/15 text-brass-dark border border-brass/40"
+                      : "bg-ink/5 text-ink-400 border border-transparent hover:bg-ink/10"
+                  }`}
+                >
+                  {t === "all" ? "All" : t}
+                </button>
+              ))}
+            </div>
+          )}
+
           {/* Category filter */}
-          <div className="flex flex-wrap gap-2">
+          <div className={`flex flex-wrap gap-2 ${grouped ? "hidden" : ""}`}>
             {categories.map((c) => (
               <button
                 key={c}
@@ -125,6 +168,30 @@ export default function Products() {
             <div className="py-24 text-center text-ink-400">
               <p className="font-display text-2xl mb-2">No products match yet</p>
               <p className="text-sm">Try a different search term or clear the filters.</p>
+            </div>
+          ) : grouped ? (
+            <div className="flex flex-col gap-14">
+              {groups.map((g) => (
+                <div key={g.name} id={slugify(g.name)} className="scroll-mt-28">
+                  <h3 className="font-display text-2xl md:text-3xl mb-6 pb-3 border-b border-ink/10">{g.name}</h3>
+                  <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <AnimatePresence mode="popLayout">
+                      {g.items.map((p) => (
+                        <motion.div
+                          key={`${p.brandSlug}-${p.name}`}
+                          layout
+                          initial={{ opacity: 0, scale: 0.95 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.95 }}
+                          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                        >
+                          <ProductCard product={p} tone={p.tone} />
+                        </motion.div>
+                      ))}
+                    </AnimatePresence>
+                  </motion.div>
+                </div>
+              ))}
             </div>
           ) : (
             <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
